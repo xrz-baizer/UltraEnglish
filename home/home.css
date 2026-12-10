@@ -473,3 +473,40 @@ a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible,
 @media (max-width: 600px) {
   .feedback { width: calc(100% - 32px); padding-block: 18px; }
 }
+
+/* Keep the mobile previews and their controls clear of the screen edges. */
+@media (max-width: 600px) {
+  .stage, .study-story, .showcase, .footer { width: calc(100% - 48px); }
+  .stage { padding-bottom: 0; }
+  .mode-dock {
+    position: relative;
+    left: auto;
+    bottom: auto;
+    transform: none;
+    width: max-content;
+    max-width: 100%;
+    margin: 12px auto 0;
+  }
+  .mode-dock button { flex: 1 1 0; }
+  .mode-dock button span { word-break: keep-all; }
+
+  .story-workbench {
+    width: 940px;
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr);
+    zoom: var(--story-preview-scale, .35);
+  }
+
+  /* Scale the complete settings preview instead of stacking its panels. */
+  .settings-window { width: 760px; zoom: var(--settings-preview-scale, .4); }
+  .personal-layout { grid-template-columns: 160px minmax(0, 1fr); }
+  .settings-nav { flex-direction: column; gap: 6px; padding: 21px 10px; }
+  .settings-tab { flex: initial; justify-content: flex-start; padding: 11px 12px; gap: 9px; font-size: 12px; }
+  .settings-tab svg { width: 16px; height: 16px; }
+  .personal-content { grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); min-height: 320px; }
+  .control-panel { padding: 25px 27px; }
+  .setting-row { gap: 15px; }
+  .setting-slider { gap: 15px; }
+  .live-sample { border-top: 0; border-left: 1px solid var(--hairline); border-radius: 0 var(--r-card) var(--r-card) 0; padding: 28px 14px; }
+  .live-word { font-size: 36px; margin-top: 26px; }
+  .repeat-dots { margin-top: 29px; }
+}

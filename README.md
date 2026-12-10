@@ -4,7 +4,7 @@
 
 UltraEnglish 是一款英语学习桌面应用，支持本机生成音频和字幕、选段跟读与单词拼写。
 
-**[访问官网](https://xrz-baizer.github.io/UltraEnglish/)** · [在线体验](https://xrz-baizer.github.io/UltraEnglish/#experience) · [下载 Mac 客户端](https://xrz-baizer.github.io/UltraEnglish/#download) · [问题反馈](https://github.com/xrz-baizer/UltraEnglish/issues)
+**[访问官网](https://ultraenglish.xurongze.cn/)** · [在线体验](https://xrz-baizer.github.io/UltraEnglish/#experience) · [下载 Mac 客户端](https://xrz-baizer.github.io/UltraEnglish/#download) · [问题反馈](https://github.com/xrz-baizer/UltraEnglish/issues)
 
 ## 核心功能
 

@@ -189,11 +189,14 @@ wirePreviewTabs(document.getElementById('personal-tabs'), tab => {
     panel.hidden = panel.id !== tab.getAttribute('aria-controls');
   });
 });
-const compactSettings = window.matchMedia('(max-width:600px)');
-const syncPreviewOrientation = () => document.getElementById('personal-tabs').setAttribute('aria-orientation', compactSettings.matches ? 'horizontal' : 'vertical');
-compactSettings.addEventListener('change', syncPreviewOrientation);
-window.addEventListener('resize', syncPreviewOrientation);
-syncPreviewOrientation();
+const settingsPreview = document.getElementById('personalize');
+const storyPreview = document.querySelector('.study-story');
+const resizeSettingsPreview = () => {
+  settingsPreview.style.setProperty('--settings-preview-scale', String(settingsPreview.clientWidth / 760));
+  storyPreview.style.setProperty('--story-preview-scale', String(storyPreview.clientWidth / 940));
+};
+window.addEventListener('resize', resizeSettingsPreview);
+resizeSettingsPreview();
 let previewMode = 'fill';
 let previewRepeats = 3;
 function updatePersonalPreview() {

@@ -11,8 +11,10 @@ export const GENERATION_VOICES = {
   bf_emma: { name: 'Emma', locale: 'en-GB' }
 } as const
 export const GENERATION_FORMATS = ['wav', 'mp3'] as const
+export const GENERATION_DEVICES = ['gpu', 'cpu'] as const
 
 export type GenerationQuality = (typeof GENERATION_QUALITIES)[number]
+export type GenerationDevice = (typeof GENERATION_DEVICES)[number]
 export type GenerationVoice = keyof typeof GENERATION_VOICES
 export type GenerationResourceId = GenerationQuality | GenerationVoice
 
@@ -49,6 +51,7 @@ export type GenerationFormat = (typeof GENERATION_FORMATS)[number]
 export interface GenerationOptions {
   speed: number
   quality: GenerationQuality
+  device: GenerationDevice
   voice: GenerationVoice
   format: GenerationFormat
 }
@@ -56,6 +59,7 @@ export interface GenerationOptions {
 export const DEFAULT_GENERATION_OPTIONS: GenerationOptions = {
   speed: 1,
   quality: 'fp32',
+  device: 'gpu',
   voice: 'af_heart',
   format: 'mp3'
 }
@@ -93,12 +97,23 @@ export function isGenerationFormat(value: unknown): value is GenerationFormat {
   return GENERATION_FORMATS.some((format) => format === value)
 }
 
-export function isGenerationOptions(value: unknown): value is GenerationOptions {
+export function isGenerationDevice(value: unknown): value is GenerationDevice {
+  return GENERATION_DEVICES.some((device) => device === value)
+}
+
+export function normalizeGenerationDevice(value: unknown): GenerationDevice | undefined {
+  if (isGenerationDevice(value)) return value
+  // Preserve selections saved by versions that listed individual GPU backends.
+  if (value === 'auto' || value === 'coreml' || value === 'webgpu' || value === 'dml' || value === 'cuda') return 'gpu'
+}
+
+export function isGenerationOptions(value: unknown): value is Omit<GenerationOptions, 'device'> & { device?: unknown } {
   if (!value || typeof value !== 'object') return false
   const options = value as Partial<Record<keyof GenerationOptions, unknown>>
   return typeof options.speed === 'number' && options.speed >= MIN_GENERATION_SPEED &&
     options.speed <= MAX_GENERATION_SPEED && Math.round(options.speed * 10) / 10 === options.speed &&
     isGenerationQuality(options.quality) &&
+    (options.device === undefined || normalizeGenerationDevice(options.device) !== undefined) &&
     isGenerationVoice(options.voice) &&
     isGenerationFormat(options.format)
 }
@@ -119,6 +134,7 @@ export interface GeneratedAudio {
   id: string
   name: string
   duration: number
+  elapsedMs?: number
   options: GenerationOptions
   createdAt: string
   importedId?: string
@@ -128,7 +144,7 @@ export type GenerationState =
   | { stage: 'idle' | 'checking' | 'encoding' | 'saving' }
   | { stage: 'needs-resources'; ids: GenerationResourceId[] }
   | { stage: 'generating'; completed: number; total: number }
-  | { stage: 'failed'; reason: 'model-directory' | 'synthesis'; detail?: string }
+  | { stage: 'failed'; reason: 'model-directory' | 'synthesis' | 'sentence-too-long' | 'device-unavailable'; detail?: string }
   | { stage: 'encode-failed'; reason: 'no-ffmpeg' | 'encode' }
   | { stage: 'save-failed'; detail: string }
   | { stage: 'ready'; result: GeneratedAudio }

@@ -91,6 +91,7 @@ export interface AudioGenerationAttributes {
   id: string
   filePath: string
   duration: number
+  elapsedMs?: number | null
   size: number
   options: GenerationOptions
   content: string
@@ -329,6 +330,7 @@ export async function initDatabase(): Promise<Sequelize> {
     id: { type: DataTypes.STRING, primaryKey: true },
     filePath: { type: DataTypes.STRING, allowNull: false },
     duration: { type: DataTypes.FLOAT, allowNull: false },
+    elapsedMs: { type: DataTypes.INTEGER, field: 'elapsed_ms', allowNull: true },
     size: { type: DataTypes.INTEGER, allowNull: false },
     options: { type: DataTypes.JSON, allowNull: false },
     content: { type: DataTypes.TEXT, allowNull: false },
@@ -413,6 +415,10 @@ export async function initDatabase(): Promise<Sequelize> {
   // Non-destructive addition for existing client databases.
   const audioTable = await sequelize.getQueryInterface().describeTable('audios')
   if (!('category' in audioTable)) await sequelize.getQueryInterface().addColumn('audios', 'category', { type: DataTypes.STRING, allowNull: true })
+  const generationTable = await sequelize.getQueryInterface().describeTable('audio_generations')
+  if (!('elapsed_ms' in generationTable)) {
+    await sequelize.getQueryInterface().addColumn('audio_generations', 'elapsed_ms', { type: DataTypes.INTEGER, allowNull: true })
+  }
 
   for (const audio of await models.Audio.findAll({ attributes: ['category'], group: ['category'] })) {
     if (audio.category?.trim()) await models.AudioCategory.findOrCreate({ where: { name: audio.category.trim() }, defaults: { id: uuidv4(), name: audio.category.trim() } })

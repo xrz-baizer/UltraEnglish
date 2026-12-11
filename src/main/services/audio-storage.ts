@@ -3,11 +3,38 @@ import { access, copyFile, mkdir, rm } from 'fs/promises'
 import { constants } from 'fs'
 import { join, isAbsolute } from 'path'
 import { randomUUID } from 'crypto'
+import { execFile } from 'node:child_process'
+import { promisify } from 'node:util'
 import { models } from '../db'
-import { configureModelDirectory, getUserModelsDir } from './whisper'
+import { configureModelDirectory, findExecutable, getUserModelsDir } from './whisper'
 import log from 'electron-log'
 
 export type StorageKind = 'models' | 'audios'
+
+export async function readAudioDuration(filePath: string): Promise<number | null> {
+  try {
+    const { parseFile } = await import('music-metadata')
+    const { format: { duration } } = await parseFile(filePath, { duration: true, skipCovers: true })
+    if (duration !== undefined && Number.isFinite(duration) && duration >= 0) return duration
+  } catch (error) {
+    log.debug('Unable to read audio metadata:', error)
+  }
+
+  // Some Ogg codecs omit the duration in metadata but can be probed by FFmpeg.
+  const ffprobe = findExecutable('ffprobe')
+  if (!ffprobe) return null
+  try {
+    const { stdout } = await promisify(execFile)(ffprobe, [
+      '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', '-i', filePath
+    ], { timeout: 5000 })
+    const duration = Number.parseFloat(stdout.trim())
+    return Number.isFinite(duration) && duration >= 0 ? duration : null
+  } catch (error) {
+    log.debug('Unable to probe audio duration:', error)
+    return null
+  }
+}
+
 export async function getAudioPreferences(): Promise<Record<string, unknown>> {
   const setting = await models.UserSetting.findOne({ where: { key: 'audio' } })
   return setting ? JSON.parse(setting.value) : {}

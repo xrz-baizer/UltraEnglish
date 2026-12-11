@@ -110,10 +110,12 @@ React 页面 / Zustand
 
 `shared/audio-generation.ts` 定义生成进度、结果与目录类型。主进程 `services/audio-generation.ts` 管理窗口所属任务，`audio-generation-paths.ts` 校验并持久化目录，`kokoro-model.ts` 下载及校验资源。`audio-generation-worker.ts` 是独立构建入口，在 Electron utility process 中合成片段和拼接 WAV；渲染端通过命名明确的 preload 方法订阅进度、试听或导入当前结果。
 
+`audio-generation-inference.ts` 在桌面端将 GPU 选项映射到 WebGPU，CPU 选项使用 CPU 后端。选择后直接启动合成进程，GPU 运行失败时提示手动切换。历史记录统一展示 GPU 或 CPU，缺少设备字段的早期记录按 CPU 展示。
+
 生成音频和现有文本字幕对齐共享 `shared/subtitle-text.ts`。两种音频导入共用资料库文件复制及失败清理；生成音频的资料和字幕在同一个 SQLite 事务内写入。
 
 `pages/audio-generation-result.tsx` 显示生成结果和试听。WAV 与 MP3 共用保存、试听和入库，`services/audio-generation-encoding.ts` 在后台调用 FFmpeg 将合成 WAV 编码为 MP3。模型质量、音色、语速、输出格式和英文输入均在主进程校验。
 
 模型及音色下载使用独立于合成任务的 IPC。生成页与设置通过 `hooks/use-audio-generation-resources.ts` 共用缓存就绪与下载进度。主进程从已知资源清单解析下载项，校验缓存文件后刷新状态。合成任务遇到缺少资源时仅发出 `needs-resources`，等用户主动下载并重新提交。
 
-`audio_generations` 单独保存成功输出、生成配置、原文字幕和资料库链接。主进程 `audio-generation-history.ts` 提供最近十条记录、试听、文件定位和入库，音频、字幕及历史链接使用同一个 SQLite 事务更新。渲染端生成前确认音频名称，并展示当前保存路径。仅在收到新任务的完成事件或用户打开历史记录时显示结果弹窗。
+`audio_generations` 单独保存成功输出、生成配置、合成耗时、原文字幕和资料库链接。主进程 `audio-generation-history.ts` 提供最近十条记录、试听、文件定位和入库，音频、字幕及历史链接使用同一个 SQLite 事务更新。渲染端生成前确认音频名称，并展示当前保存路径。仅在收到新任务的完成事件或用户打开历史记录时显示结果弹窗。

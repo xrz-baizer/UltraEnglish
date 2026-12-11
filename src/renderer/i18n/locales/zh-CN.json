@@ -9,7 +9,6 @@
     "count": "{{current}} / {{max}} 字符",
     "checking": "正在检查语音模型…",
     "generating": "正在生成音频…",
-    "generatingProgress": "已完成 {{completed}} / {{total}} 段",
     "saving": "正在保存音频…",
     "retrySave": "重试保存",
     "model": {
@@ -33,7 +32,7 @@
       "importing": "正在导入…",
       "imported": "音频和字幕已加入资料库。",
       "open": "打开音频详情",
-      "description": "可以直接试听，或将音频和字幕加入跟读资料。",
+      "elapsed": "耗时 {{duration}}",
       "loadingPreview": "正在加载试听…"
     },
     "settings": {
@@ -52,6 +51,8 @@
       "model-directory": "模型存放路径不可用。请在设置中选择其他目录或恢复默认。",
       "download": "下载失败，请检查网络后重试。",
       "synthesis": "音频生成失败，请检查英文文本后重试。",
+      "device-unavailable": "GPU 无法运行当前模型。请切换到 CPU 后重试。",
+      "sentence-too-long": "有一句话超过了语音模型可一次处理的长度。请缩短这句话后重试。",
       "save": "音频保存失败，请检查保存目录后重试。",
       "preview": "无法播放已保存的音频。",
       "reveal": "找不到已保存的音频。",
@@ -66,6 +67,12 @@
       "quality": "模型质量",
       "voice": "音色",
       "format": "输出格式",
+      "device": "推理设备",
+      "devices": {
+        "gpu": "GPU",
+        "cpu": "CPU"
+      },
+      "recommended": "推荐",
       "qualities": {
         "q8": "标准（Q8）",
         "fp32": "高质量（FP32）"
@@ -521,10 +528,7 @@
     "categories": {
       "user": "用户设置",
       "basic": "基础设置",
-      "vocabulary": "拼写训练设置",
-      "audio": "跟读训练设置",
       "hotkeys": "快捷键",
-      "audioGeneration": "生成音频设置",
       "about": "关于"
     },
     "about": {

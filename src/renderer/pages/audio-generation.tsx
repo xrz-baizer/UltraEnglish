@@ -7,8 +7,8 @@ import { useAudioGenerationResources } from '@renderer/hooks/use-audio-generatio
 import { useSettingsStore } from '@renderer/stores/settings-store'
 import { Select } from '@renderer/components/ui/select'
 import {
-  DEFAULT_GENERATION_OPTIONS, GENERATION_FORMATS, GENERATION_QUALITIES, GENERATION_VOICES,
-  MAX_GENERATION_SPEED, MAX_GENERATION_TEXT_LENGTH, MIN_GENERATION_SPEED, isGenerationFormat, validateGenerationText
+  DEFAULT_GENERATION_OPTIONS, GENERATION_DEVICES, GENERATION_FORMATS, GENERATION_QUALITIES, GENERATION_VOICES,
+  MAX_GENERATION_SPEED, MAX_GENERATION_TEXT_LENGTH, MIN_GENERATION_SPEED, isGenerationDevice, isGenerationFormat, validateGenerationText
 } from '../../shared/audio-generation'
 import type { GeneratedAudio, GenerationOptions, GenerationState, GenerationVoice } from '../../shared/audio-generation'
 import { AudioGenerationResult } from './audio-generation-result'
@@ -82,13 +82,13 @@ export function AudioGenerationPage() {
   const voiceTrigger = useRef<HTMLButtonElement>(null)
   const resultTrigger = useRef<HTMLButtonElement | null>(null)
   const { resources, download, fault, refresh, startDownload } = useAudioGenerationResources()
-  const { quality, voice } = useSettingsStore((settings) => settings.settings.audioGeneration)
+  const { quality, voice, device } = useSettingsStore((settings) => settings.settings.audioGeneration)
   const updateResourceSettings = useSettingsStore((settings) => settings.updateAudioGenerationSettings)
   const settingsLoading = useSettingsStore((settings) => settings.isLoading)
   const settingsOpen = useSettingsStore((settings) => settings.isOpen)
   const setOpen = useSettingsStore((settings) => settings.setOpen)
   const setActiveCategory = useSettingsStore((settings) => settings.setActiveCategory)
-  const options: GenerationOptions = { ...outputOptions, quality, voice }
+  const options: GenerationOptions = { ...outputOptions, quality, voice, device }
 
   useEffect(() => {
     let active = true
@@ -126,6 +126,9 @@ export function AudioGenerationPage() {
   }, [state, quality, voice, submitting, initializing, settingsLoading, settingsOpen, refresh])
 
   const busy = ['checking', 'generating', 'encoding', 'saving'].includes(state.stage)
+  const generationProgress = state.stage === 'generating' && state.total > 0
+    ? state.completed / state.total
+    : state.stage === 'encoding' || state.stage === 'saving' ? 1 : 0
   const controlsDisabled = initializing || busy || submitting || settingsLoading
   const validation = validateGenerationText(input)
   const invalid = validation && validation !== 'empty'
@@ -202,6 +205,24 @@ export function AudioGenerationPage() {
             onValueChange={(quality) => changeResources({ quality })}
             onDownload={(id) => void startDownload([id])}
           />
+          <div className="audio-generation-option">
+            <span>{t('audioGeneration.options.device')}</span>
+            <Select
+              label={t('audioGeneration.options.device')}
+              value={options.device}
+              options={GENERATION_DEVICES.map((value) => ({
+                value,
+                label: t(`audioGeneration.options.devices.${value}`),
+                badge: value === 'gpu' ? t('audioGeneration.options.recommended') : undefined
+              }))}
+              disabled={controlsDisabled}
+              onValueChange={(value) => {
+                if (isGenerationDevice(value)) {
+                  void updateResourceSettings({ device: value }).catch(() => setError(true))
+                }
+              }}
+            />
+          </div>
           <AudioGenerationResourceMenu
             kind="voice"
             ids={VOICES}
@@ -327,7 +348,8 @@ export function AudioGenerationPage() {
       {busy ? (
         <AudioGenerationProgressDialog
           title={t(`audioGeneration.${state.stage}`)}
-          detail={state.stage === 'generating' && state.total ? t('audioGeneration.generatingProgress', state) : undefined}
+          detail={new Intl.NumberFormat(i18n.language, { style: 'percent' }).format(generationProgress)}
+          onCancel={state.stage === 'generating' ? api().cancelAudioGenerationInference : undefined}
           onCloseAutoFocus={() => trigger.current?.focus()}
         />
       ) : download && !settingsOpen && (

@@ -1,0 +1,27 @@
+name: Build Windows installer
+
+on: workflow_dispatch
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.13'
+      - run: python scripts/prepare-windows-audio-tools.py
+      - run: npm ci
+      - run: npm run make -- --platform=win32 --arch=x64
+      - uses: actions/upload-artifact@v7
+        with:
+          name: UltraEnglish-Windows-x64
+          path: out/make/squirrel.windows/x64/*Setup.exe
+          if-no-files-found: error

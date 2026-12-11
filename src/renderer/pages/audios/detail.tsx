@@ -863,14 +863,15 @@ export function AudioDetailPage() {
               // Mouse adjustments must not leave Space targeting a size button.
               if ((event.target as Element).closest('button')) event.preventDefault()
             }}>
-              <ActionTooltip label={t('audio.writeNote')}>
+              <ActionTooltip label={t('audio.inlineNotes')}>
                 <button
-                  className="text-control write-note-action"
-                  aria-label={t('audio.writeNote')}
-                  disabled={!active}
-                  onClick={() => setEditorRequest((value) => value + 1)}
+                  className="inline-note-switch"
+                  aria-label={t('audio.inlineNotes')}
+                  role="switch"
+                  aria-checked={showInlineNotes}
+                  onClick={() => setShowInlineNotes(!showInlineNotes)}
                 >
-                  <NotebookPen className="h-5 w-5" />
+                  <span aria-hidden="true" />
                 </button>
               </ActionTooltip>
               <div
@@ -943,15 +944,14 @@ export function AudioDetailPage() {
                   </button>
                 </ActionTooltip>
               </div>
-              <ActionTooltip label={t('audio.inlineNotes')}>
+              <ActionTooltip label={t('audio.writeNote')}>
                 <button
-                  className="inline-note-switch"
-                  aria-label={t('audio.inlineNotes')}
-                  role="switch"
-                  aria-checked={showInlineNotes}
-                  onClick={() => setShowInlineNotes(!showInlineNotes)}
+                  className="text-control write-note-action"
+                  aria-label={t('audio.writeNote')}
+                  disabled={!active}
+                  onClick={() => setEditorRequest((value) => value + 1)}
                 >
-                  <span aria-hidden="true" />
+                  <NotebookPen className="h-5 w-5" />
                 </button>
               </ActionTooltip>
             </div>

@@ -1,4 +1,4 @@
-import { BrowserWindow, ipcMain, utilityProcess } from 'electron'
+import { BrowserWindow, ipcMain } from 'electron'
 import type { WebContents } from 'electron'
 import log from 'electron-log'
 import { randomUUID } from 'node:crypto'
@@ -11,12 +11,13 @@ import {
   updateGenerationPath, writableDirectory, writableGenerationDirectory
 } from './audio-generation-paths'
 import { downloadKokoroFiles, getKokoroResources, kokoroAssets, kokoroFile, missingKokoroFiles } from './kokoro-model'
-import type { SynthesisInput, SynthesisMessage, SynthesizedAudio } from './audio-generation-worker'
+import type { SynthesizedAudio } from './audio-generation-worker'
+import { synthesizeAudio } from './audio-generation-inference'
 import { encodeGeneratedMp3 } from './audio-generation-encoding'
 import {
   AUDIO_GENERATION_PROGRESS, DEFAULT_GENERATION_OPTIONS, GENERATION_RESOURCES_CHANGED,
   defaultGenerationName, isGenerationOptions, isGenerationResourceId, isValidGenerationName,
-  normalizeGenerationName, validateGenerationText
+  normalizeGenerationDevice, normalizeGenerationName, validateGenerationText
 } from '../../shared/audio-generation'
 import type { GenerationDownload, GenerationFormat, GenerationOptions, GenerationResourceSnapshot, GenerationState } from '../../shared/audio-generation'
 
@@ -29,7 +30,7 @@ interface GenerationTask {
   controller: AbortController
   state: GenerationState
   destination?: ReturnType<typeof consumeGenerationSaveLocation>
-  pending?: SynthesizedAudio
+  pending?: SynthesizedAudio & { elapsedMs: number }
   mp3?: Uint8Array
 }
 
@@ -43,42 +44,6 @@ function update(task: GenerationTask, state: GenerationState) {
 
 function describe(error: unknown): string {
   return error instanceof Error ? error.message : String(error)
-}
-
-function runSynthesis(task: GenerationTask, assets: Pick<SynthesisInput, 'modelDirectory' | 'voiceDirectory'>): Promise<SynthesizedAudio> {
-  return new Promise((resolve, reject) => {
-    const child = utilityProcess.fork(join(__dirname, 'audio-generation-worker.js'), [], {
-      serviceName: 'UltraEnglish Audio Generation',
-      stdio: 'pipe'
-    })
-    child.stdout?.resume()
-    child.stderr?.on('data', (data: Buffer) => log.debug(data.toString().trim()))
-    const signal = task.controller.signal
-    const cancel = () => child.kill()
-    signal.addEventListener('abort', cancel, { once: true })
-    child.once('exit', (code) => {
-      signal.removeEventListener('abort', cancel)
-      reject(new Error(`Synthesis process exited (${code})`))
-    })
-    child.on('message', (message: SynthesisMessage) => {
-      if (message.type === 'progress') {
-        update(task, { stage: 'generating', completed: message.completed, total: message.total })
-      } else {
-        if (message.type === 'result') resolve(message.result)
-        else reject(new Error(message.error))
-        child.kill()
-      }
-    })
-    const input: SynthesisInput = {
-      text: task.text,
-      modelDirectory: assets.modelDirectory,
-      voiceDirectory: assets.voiceDirectory,
-      voice: task.options.voice,
-      speed: task.options.speed
-    }
-    child.postMessage(input)
-    if (signal.aborted) cancel()
-  })
 }
 
 async function saveGeneratedAudio(directory: string, name: string, bytes: Uint8Array, format: GenerationFormat): Promise<string> {
@@ -140,6 +105,7 @@ async function saveTask(task: GenerationTask) {
       size: bytes.byteLength,
       options: task.options,
       duration: pending.duration,
+      elapsedMs: pending.elapsedMs,
       content: task.text,
       segments: JSON.stringify(pending.segments),
       createdAt: new Date()
@@ -175,8 +141,16 @@ async function prepareTask(task: GenerationTask) {
     }
     reason = 'synthesis'
     update(task, { stage: 'generating', completed: 0, total: 0 })
-    task.pending = await runSynthesis(task, assets)
+    const startedAt = performance.now()
+    const audio = await synthesizeAudio(
+      { text: task.text, modelPath: assets.modelPath, voiceDirectory: assets.voiceDirectory,
+        voice: task.options.voice, speed: task.options.speed },
+      task.options.device,
+      signal,
+      (completed, total) => update(task, { stage: 'generating', completed, total })
+    )
     signal.throwIfAborted()
+    task.pending = { ...audio, elapsedMs: Math.round(performance.now() - startedAt) }
     await saveTask(task)
   } catch (error) {
     if (signal.aborted) {
@@ -184,7 +158,12 @@ async function prepareTask(task: GenerationTask) {
       return
     }
     log.error('Audio generation failed', reason, error)
-    update(task, { stage: 'failed', reason, detail: describe(error) })
+    const detail = describe(error)
+    if (reason === 'synthesis' && (detail === 'sentence-too-long' || detail === 'device-unavailable')) {
+      update(task, { stage: 'failed', reason: detail })
+      return
+    }
+    update(task, { stage: 'failed', reason, detail })
   }
 }
 
@@ -209,7 +188,7 @@ function startTask(owner: WebContents, text: unknown, options: unknown, name: un
     owner,
     text,
     name: (typeof name === 'string' && normalizeGenerationName(name)) || defaultGenerationName(),
-    options: { ...options },
+    options: { ...options, device: normalizeGenerationDevice(options.device) ?? DEFAULT_GENERATION_OPTIONS.device },
     destination: consumeGenerationSaveLocation(owner, locationToken),
     controller: new AbortController(),
     state: { stage: 'idle' }
@@ -293,6 +272,10 @@ export function registerAudioGenerationHandlers(): void {
   ipcMain.handle('audio-generation-start', ({ sender }, text: unknown, options: unknown, name: unknown, locationToken: unknown) =>
     startTask(sender, text, options, name, locationToken)
   )
+  ipcMain.handle('audio-generation-cancel-inference', ({ sender }) => {
+    const task = tasks.get(sender)
+    if (task?.state.stage === 'generating') task.controller.abort()
+  })
   ipcMain.handle('audio-generation-resources', getGenerationResourceSnapshot)
   ipcMain.handle('audio-generation-download', (_, ids: unknown) => downloadGenerationResources(ids))
   ipcMain.handle('audio-generation-cancel-download', () => activeDownload?.controller.abort())

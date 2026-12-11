@@ -51,7 +51,7 @@ export function kokoroAssets(root: string, { quality, voice }: GenerationOptions
   const model = kokoroFile(root, quality)
   const sound = kokoroFile(root, voice)
   return {
-    modelDirectory: dirname(model.target),
+    modelPath: model.target,
     voiceDirectory: dirname(sound.target),
     files: [model, sound]
   }

@@ -74,6 +74,7 @@ Apple Silicon Mac 可以指定 Intel 目标。发布前请在对应架构上打�
 在 Windows x64 电脑或 GitHub Actions 的 Windows 运行器中，进入客户端目录后执行：
 
 ```powershell
+python scripts/prepare-windows-audio-tools.py
 npm ci
 npm run make -- --platform=win32 --arch=x64
 ```
@@ -82,7 +83,7 @@ npm run make -- --platform=win32 --arch=x64
 
 `win32` 是 Windows 平台名。若要尝试 32 位构建，运行 `npm run make -- --platform=win32 --arch=ia32`；该目标的原生依赖兼容性仍待验证。当前使用的 [Squirrel.Windows 安装器](https://www.electronforge.io/config/makers/squirrel.windows) 官方支持在 Windows 或装有 Mono 和 Wine 的 Linux 上制作。
 
-正式分发前，请替换 [Forge 配置](forge.config.js) 中的示例图标地址。在干净的 Windows 机器上检查安装与启动，并为音频转录配齐 Windows 版 Whisper 引擎和 FFmpeg。
+GitHub Actions 的 **Build Windows installer** 会自动校验下载并随包提供 Windows x64 的 Whisper 和 FFmpeg；在运行结果的 **Artifacts** 下载 `UltraEnglish-Windows-x64`。正式分发前，请替换 [Forge 配置](forge.config.js) 中的示例图标地址，并在干净的 Windows 机器上验证安装、字幕转录和 MP3 导出。[音频工具来源和运行依赖](assets/bin/whisper/README.md)
 
 ### 应用目录与版本号
 

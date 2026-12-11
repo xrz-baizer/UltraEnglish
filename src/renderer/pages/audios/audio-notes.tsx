@@ -166,7 +166,7 @@ export function AudioNotes({
       {notes.map((note) => (
         <article
           key={note.id}
-          className="rounded-xl border bg-background/60 p-3"
+          className="border-b border-border/50 pb-3"
         >
           <div className="flex items-start justify-between gap-3">
             <strong className="text-sm text-primary-ink">

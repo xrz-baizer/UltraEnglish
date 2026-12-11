@@ -5,7 +5,7 @@ import { basename } from 'node:path'
 import { models } from '../db'
 import type { AudioGenerationAttributes } from '../db'
 import {
-  GENERATION_HISTORY_LIMIT, MAX_GENERATION_SAMPLES, isGenerationFormat
+  GENERATION_HISTORY_LIMIT, MAX_GENERATION_SAMPLES, isGenerationFormat, normalizeGenerationDevice
 } from '../../shared/audio-generation'
 import type { GeneratedAudio } from '../../shared/audio-generation'
 import { withAudioLibraryCopy } from './audio-storage'
@@ -17,7 +17,8 @@ function describeGeneration(record: AudioGenerationAttributes, importedId?: stri
     id: record.id,
     name: basename(record.filePath),
     duration: record.duration,
-    options: record.options,
+    elapsedMs: record.elapsedMs ?? undefined,
+    options: { ...record.options, device: normalizeGenerationDevice(record.options.device) ?? 'cpu' },
     createdAt: record.createdAt.toISOString(),
     importedId
   }
@@ -29,7 +30,7 @@ export async function recordAudioGeneration(attributes: AudioGenerationAttribute
 
 async function getHistory(): Promise<GeneratedAudio[]> {
   const rows = await models.AudioGeneration.findAll({
-    attributes: ['id', 'filePath', 'duration', 'options', 'createdAt', 'importedAudioId'],
+    attributes: ['id', 'filePath', 'duration', 'elapsedMs', 'options', 'createdAt', 'importedAudioId'],
     order: [['createdAt', 'DESC'], ['id', 'DESC']],
     limit: GENERATION_HISTORY_LIMIT
   })

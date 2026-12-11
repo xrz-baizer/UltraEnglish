@@ -1312,6 +1312,7 @@ html { font-size: 18px; }
 .audio-page > .library-heading, .audio-page > .audio-toolbar { flex-shrink: 0; }
 .audio-page .audio-table { flex: 1; min-height: 120px; overflow: hidden; }
 .audio-table thead { background: hsl(var(--card)); }
+.audio-created-at-column { width: calc(7.25rem + 4.75rem * var(--font-scale, 1)); }
 .audio-study-panels { display: grid; gap: 0; }
 .audio-study-panels > .audio-transcript { width: auto; min-width: 0; }
 .audio-study-panels > .audio-sentence { display: flex; flex-direction: column; overflow: hidden; min-height: 0; }
@@ -1957,6 +1958,7 @@ body:not(:has([role='dialog'], [role='alertdialog'], [role='listbox'], .dialog-o
   display: flex;
   flex-direction: column;
   height: 100dvh;
+  max-width: none;
 }
 .audio-generation-page > .library-heading { flex: none; user-select: none; }
 .audio-generation-page .page-heading { margin-bottom: 0; }
@@ -1996,17 +1998,17 @@ html:not([data-input-modality='pointer']) .audio-generation-history-button:focus
 }
 .audio-generation-toolbar {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, max-content)) minmax(84px, max-content) max-content minmax(max-content, 1fr);
+  grid-template-columns: repeat(3, minmax(0, max-content)) minmax(84px, max-content) max-content minmax(max-content, 1fr);
   align-items: end;
   flex: none;
   gap: 10px;
   min-width: 0;
 }
-@container generation-form (max-width: 690px) {
-  .audio-generation-toolbar { grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr) minmax(84px, .48fr) auto; }
+@container generation-form (max-width: 920px) {
+  .audio-generation-toolbar { grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(84px, .6fr) auto; }
   .audio-generation-toolbar-actions { grid-column: 1 / -1; flex-wrap: wrap; }
 }
-@container generation-form (max-width: 480px) {
+@container generation-form (max-width: 620px) {
   .audio-generation-toolbar { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 .audio-generation-feedback {
@@ -2215,6 +2217,8 @@ html[data-input-modality='pointer'] .audio-generation-stepper .icon-button:focus
 .select-item[data-highlighted] { background: hsl(var(--accent)); color: hsl(var(--accent-foreground)); }
 .select-item[data-state='checked'] { font-weight: 600; }
 .select-item[data-disabled] { opacity: .45; cursor: not-allowed; }
+.select-option-with-badge { display: inline-flex; align-items: center; gap: 6px; }
+.select-option-badge { padding: 0 5px; border: 1px solid currentColor; border-radius: 4px; font-size: .75em; font-weight: 500; white-space: nowrap; }
 .select-indicator { position: absolute; left: 10px; display: inline-flex; color: hsl(var(--primary-ink)); }
 .select-scroll-button { display: flex; justify-content: center; padding: 4px; color: hsl(var(--muted-foreground)); }
 @starting-style { .select-content[data-state='open'] { opacity: 0; transform: scale(.985); } }

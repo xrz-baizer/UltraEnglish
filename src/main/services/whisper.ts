@@ -325,6 +325,9 @@ export function findExecutable(name: string): string | null {
     ? join(process.resourcesPath, 'bin')
     : join(__dirname, '../../assets/bin')
   const candidates = [
+    ...(process.platform === 'win32' && process.arch === 'x64'
+      ? [join(bundled, 'win32-x64', filename)]
+      : []),
     join(bundled, filename),
     ...(name === 'whisper-cli'
       ? [join(bundled, 'whisper', process.arch, process.platform, 'main')]

@@ -16,6 +16,7 @@ contextBridge.exposeInMainWorld('electronAPI', {
   chooseAudioGenerationSaveLocation: (token?: string) => ipcRenderer.invoke('audio-generation-select-save-location', token),
   startAudioGeneration: (text: string, options: GenerationOptions, name: string, locationToken?: string) =>
     ipcRenderer.invoke('audio-generation-start', text, options, name, locationToken),
+  cancelAudioGenerationInference: () => ipcRenderer.invoke('audio-generation-cancel-inference'),
   getAudioGenerationResources: () => ipcRenderer.invoke('audio-generation-resources'),
   downloadAudioGenerationResources: (ids: GenerationResourceId[]) => ipcRenderer.invoke('audio-generation-download', ids),
   onAudioGenerationResourcesChanged: (callback: (download: GenerationDownload | null) => void) => {
@@ -160,6 +161,7 @@ export interface ElectronAPI {
   getAudioGenerationSaveLocation: () => Promise<GenerationSaveLocation>
   chooseAudioGenerationSaveLocation: (token?: string) => Promise<GenerationSaveLocation | null>
   startAudioGeneration: (text: string, options: GenerationOptions, name: string, locationToken?: string) => Promise<void>
+  cancelAudioGenerationInference: () => Promise<void>
   getAudioGenerationResources: () => Promise<GenerationResourceSnapshot>
   downloadAudioGenerationResources: (ids: GenerationResourceId[]) => Promise<void>
   onAudioGenerationResourcesChanged: (callback: (download: GenerationDownload | null) => void) => () => void

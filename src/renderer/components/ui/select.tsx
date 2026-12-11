@@ -5,6 +5,7 @@ import { cn } from '@renderer/lib/utils'
 interface SelectOption {
   value: string
   label: string
+  badge?: string
   disabled?: boolean
 }
 
@@ -37,9 +38,17 @@ export function Select({ value, onValueChange, options, label, className, disabl
           <SelectPrimitive.ScrollUpButton className="select-scroll-button"><ChevronUp className="h-4 w-4" aria-hidden="true" /></SelectPrimitive.ScrollUpButton>
           <SelectPrimitive.Viewport>
             {options.map((option, index) => (
-              <SelectPrimitive.Item key={option.value} value={`option-${index}`} disabled={option.disabled} className="select-item">
+              <SelectPrimitive.Item key={option.value} value={`option-${index}`} textValue={option.label}
+                disabled={option.disabled} className="select-item">
                 <SelectPrimitive.ItemIndicator className="select-indicator"><Check className="h-4 w-4" aria-hidden="true" /></SelectPrimitive.ItemIndicator>
-                <SelectPrimitive.ItemText>{option.label}</SelectPrimitive.ItemText>
+                <SelectPrimitive.ItemText>
+                  {option.badge ? (
+                    <span className="select-option-with-badge">
+                      {option.label}
+                      <span className="select-option-badge">{option.badge}</span>
+                    </span>
+                  ) : option.label}
+                </SelectPrimitive.ItemText>
               </SelectPrimitive.Item>
             ))}
           </SelectPrimitive.Viewport>

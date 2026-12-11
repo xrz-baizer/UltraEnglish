@@ -4,7 +4,7 @@ import { generateSentenceIpa } from '../../services/phonetics'
 import type { TranscriptionSegment } from '../../../shared/audio-transcription'
 import { MAX_AUDIO_NAME_LENGTH } from '../../../shared/audio-library'
 import type { AudioResourceDetails, SelectedAudioFile } from '../../../shared/audio-library'
-import { chooseStorageDirectory, getStoragePaths, getAudioStorageDirectory, getAudioPreferences, withAudioLibraryCopy } from '../../services/audio-storage'
+import { chooseStorageDirectory, getStoragePaths, getAudioStorageDirectory, getAudioPreferences, readAudioDuration, withAudioLibraryCopy } from '../../services/audio-storage'
 import { ipcMain, dialog, BrowserWindow, shell, clipboard, screen } from 'electron'
 import type { OpenDialogOptions, WebContents } from 'electron'
 import { models } from '../index'
@@ -525,6 +525,18 @@ export function registerIpcHandlers(): void {
         : undefined
     })
     const transcribedIds = new Set(transcriptions.map((transcription) => transcription.audioId))
+    const missingDurations = audios.filter((audio) => audio.duration === null)
+    for (let index = 0; index < missingDurations.length; index += 4) {
+      await Promise.all(missingDurations.slice(index, index + 4).map(async (audio) => {
+        const duration = await readAudioDuration(audio.filePath)
+        if (duration === null) return
+        audio.setDataValue('duration', duration)
+        await models.Audio.update({ duration }, {
+          where: { id: audio.id, duration: null },
+          silent: true
+        }).catch((error: unknown) => log.debug('Unable to cache audio duration:', error))
+      }))
+    }
     return audios.map((audio) => ({
       ...audio.toJSON(),
       hasTranscription: transcribedIds.has(audio.id)
@@ -628,12 +640,14 @@ export function registerIpcHandlers(): void {
     const id = uuidv4()
     try {
       await withAudioLibraryCopy(id, pending.format, pending.sourcePath, async (filePath) => {
+        const duration = await readAudioDuration(filePath)
         await models.Audio.sequelize!.transaction(async (transaction) => {
           const nextCategory = await resolveAudioCategory(category, transaction)
           await models.Audio.create({
             id,
             name: audioName,
             category: nextCategory,
+            duration,
             filePath,
             format: pending.format
           }, { transaction })

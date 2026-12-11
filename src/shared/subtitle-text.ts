@@ -1,5 +1,9 @@
 /** Blank lines delimit subtitle groups. Otherwise use English sentence boundaries. */
-export function groupSubtitleText(content: string) {
+export function groupSubtitleText(
+  content: string,
+  segmentSentences = (text: string): { index: number; segment: string }[] =>
+    Array.from(new Intl.Segmenter('en', { granularity: 'sentence' }).segment(text))
+) {
   const paragraphs = content
     .replace(/^\uFEFF/, '')
     .replace(/\r\n?/g, '\n')
@@ -14,6 +18,6 @@ export function groupSubtitleText(content: string) {
         offset += segment.length + 1
         return { index, segment }
       })
-    : Array.from(new Intl.Segmenter('en', { granularity: 'sentence' }).segment(text))
+    : segmentSentences(text)
   return { text, groups }
 }

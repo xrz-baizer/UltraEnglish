@@ -6,6 +6,7 @@ import {
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { NavLink, useNavigate, useSearchParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
+import dayjs from 'dayjs'
 import {
   Trash2,
   FolderOpen,
@@ -20,7 +21,7 @@ import {
   Settings2
 } from 'lucide-react'
 import { toast } from 'sonner'
-import { cn } from '@renderer/lib/utils'
+import { cn, formatDuration } from '@renderer/lib/utils'
 import { Select } from '@renderer/components/ui/select'
 import { AudioResourceDialog } from './audio-resource-dialog'
 
@@ -309,11 +310,6 @@ export function AudiosPage() {
       setSortField(field)
       setSortOrder('asc')
     }
-  }
-
-  const formatDate = (dateStr: string) => {
-    const date = new Date(dateStr)
-    return `${(date.getMonth() + 1).toString().padStart(2, '0')}/${date.getDate().toString().padStart(2, '0')} ${date.getHours().toString().padStart(2, '0')}:${date.getMinutes().toString().padStart(2, '0')}`
   }
 
   // Loading skeleton
@@ -670,7 +666,7 @@ export function AudiosPage() {
       ) : (
         <div className="surface-panel audio-table">
           <div ref={tableViewport} className="h-full overflow-x-auto overflow-y-hidden thin-scrollbar">
-            <table className="w-full min-w-[600px] table-fixed whitespace-nowrap">
+            <table className="w-full min-w-[680px] table-fixed whitespace-nowrap">
               <thead>
                 <tr className="border-b border-border/50 bg-muted/30">
                   {isManaging && (
@@ -694,10 +690,19 @@ export function AudiosPage() {
                       <ArrowUpDown className="h-3 w-3" />
                     </button>
                   </th>
-                  <th className="w-[22%] p-3 text-left text-sm font-medium text-muted-foreground">
+                  <th className="w-[18%] p-3 text-left text-sm font-medium text-muted-foreground">
                     {t('audio.columnCategory')}
                   </th>
-                  <th className="w-[10rem] p-3 text-left">
+                  <th className="w-24 p-3 text-left">
+                    <button
+                      onClick={() => toggleSort('duration')}
+                      className="inline-flex items-center gap-1 text-sm font-medium text-muted-foreground hover:text-foreground"
+                    >
+                      {t('audio.duration')}
+                      <ArrowUpDown className="h-3 w-3" />
+                    </button>
+                  </th>
+                  <th className="audio-created-at-column p-3 text-left">
                     <button
                       onClick={() => toggleSort('createdAt')}
                       className="inline-flex items-center gap-1 text-sm font-medium text-muted-foreground hover:text-foreground"
@@ -744,8 +749,11 @@ export function AudiosPage() {
                     <td className="truncate p-3 text-sm text-muted-foreground" title={audio.category || undefined}>
                       {audio.category || '-'}
                     </td>
-                    <td className="truncate p-3 text-sm text-muted-foreground tabular-nums">
-                      {formatDate(audio.createdAt)}
+                    <td className="p-3 text-sm text-muted-foreground tabular-nums">
+                      {audio.duration == null ? '—' : formatDuration(audio.duration)}
+                    </td>
+                    <td className="p-3 text-sm text-muted-foreground tabular-nums">
+                      <time dateTime={audio.createdAt}>{dayjs(audio.createdAt).format('YYYY-MM-DD HH:mm')}</time>
                     </td>
                     <td className="p-3">
                       <div className="flex items-center gap-1">

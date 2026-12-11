@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { Check, FileAudio, FolderOpen, LibraryBig, RotateCcw } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@renderer/components/ui/dialog'
+import { Dialog, DialogContent, DialogTitle } from '@renderer/components/ui/dialog'
 import type { GeneratedAudio } from '../../shared/audio-generation'
 
 interface AudioGenerationResultProps {
@@ -52,23 +52,27 @@ export function AudioGenerationResult({ result, onClose }: AudioGenerationResult
     }
   }
 
-  const duration = new Intl.NumberFormat(i18n.language, {
+  const secondsFormat = new Intl.NumberFormat(i18n.language, {
     style: 'unit', unit: 'second', maximumFractionDigits: 1
-  }).format(result.duration)
+  })
+  const duration = secondsFormat.format(result.duration)
   const speedLabel = `${new Intl.NumberFormat(i18n.language).format(speed)}×`
 
   return (
     <Dialog open onOpenChange={(open) => { if (!open) onClose() }}>
-      <DialogContent className="audio-generation-dialog audio-generation-result" hideCloseButton>
+      <DialogContent className="audio-generation-dialog audio-generation-result" aria-describedby={undefined} hideCloseButton>
         <div className="audio-generation-result-heading">
           <span className="audio-generation-result-check" aria-hidden="true"><Check size={22} /></span>
-          <div>
-            <DialogTitle>{t('audioGeneration.result.title')}</DialogTitle>
-            <DialogDescription className="mt-1">
-              {t(importedId ? 'audioGeneration.result.imported' : 'audioGeneration.result.description')}
-            </DialogDescription>
-          </div>
+          <DialogTitle className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+            {t('audioGeneration.result.title')}
+            {result.elapsedMs != null && (
+              <span className="whitespace-nowrap text-sm font-normal tabular-nums text-muted-foreground">
+                {t('audioGeneration.result.elapsed', { duration: secondsFormat.format(result.elapsedMs / 1000) })}
+              </span>
+            )}
+          </DialogTitle>
         </div>
+        <span className="sr-only" role="status">{importedId ? t('audioGeneration.result.imported') : ''}</span>
 
         <div className="audio-generation-result-file">
           <div className="audio-generation-file-summary">
@@ -76,7 +80,10 @@ export function AudioGenerationResult({ result, onClose }: AudioGenerationResult
             <div className="min-w-0">
               <p className="break-all font-medium">{result.name}</p>
               <p className="text-sm text-muted-foreground">
-                {[format.toUpperCase(), duration, t(`audioGeneration.options.voices.${voice}`), speedLabel].join(' · ')}
+                {[
+                  format.toUpperCase(), duration, t(`audioGeneration.options.voices.${voice}`),
+                  speedLabel, t(`audioGeneration.options.devices.${result.options.device}`)
+                ].join(' · ')}
               </p>
             </div>
           </div>

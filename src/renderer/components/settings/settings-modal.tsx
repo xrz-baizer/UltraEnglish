@@ -21,9 +21,9 @@ import { AboutSettings } from './about-settings'
 
 const categories = [
   { id: 'basic', icon: Settings, labelKey: 'settings.categories.basic' },
-  { id: 'vocabulary', icon: BookOpen, labelKey: 'settings.categories.vocabulary' },
-  { id: 'audio', icon: Headphones, labelKey: 'settings.categories.audio' },
-  { id: 'audio-generation', icon: AudioLines, labelKey: 'settings.categories.audioGeneration' },
+  { id: 'vocabulary', icon: BookOpen, labelKey: 'shell.vocabulary' },
+  { id: 'audio', icon: Headphones, labelKey: 'shell.audios' },
+  { id: 'audio-generation', icon: AudioLines, labelKey: 'shell.generation' },
   { id: 'hotkeys', icon: Keyboard, labelKey: 'settings.categories.hotkeys' },
   { id: 'about', icon: Info, labelKey: 'settings.categories.about' }
 ]

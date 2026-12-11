@@ -9,7 +9,6 @@
     "count": "{{current}} / {{max}} characters",
     "checking": "Checking the speech model…",
     "generating": "Generating audio…",
-    "generatingProgress": "{{completed}} of {{total}} segments complete",
     "saving": "Saving audio…",
     "retrySave": "Retry Save",
     "model": {
@@ -33,7 +32,7 @@
       "importing": "Importing…",
       "imported": "Audio and subtitles added to your library.",
       "open": "Open Audio",
-      "description": "Preview the audio or add it to your shadowing library with subtitles.",
+      "elapsed": "Elapsed {{duration}}",
       "loadingPreview": "Loading preview…"
     },
     "settings": {
@@ -52,6 +51,8 @@
       "model-directory": "The speech model folder is unavailable. Choose another folder or restore the default in Settings.",
       "download": "Download failed. Check your connection and try again.",
       "synthesis": "Unable to generate speech. Check the English text and try again.",
+      "device-unavailable": "The GPU could not run this model. Switch to CPU and try again.",
+      "sentence-too-long": "A sentence exceeds the speech model’s input limit. Shorten that sentence and try again.",
       "save": "Unable to save the audio file. Check the save folder and retry.",
       "preview": "Unable to play the saved audio.",
       "reveal": "Unable to find the saved audio.",
@@ -66,6 +67,12 @@
       "quality": "Model quality",
       "voice": "Voice",
       "format": "Format",
+      "device": "Inference device",
+      "devices": {
+        "gpu": "GPU",
+        "cpu": "CPU"
+      },
+      "recommended": "Recommended",
       "qualities": {
         "q8": "Standard (Q8)",
         "fp32": "High quality (FP32)"
@@ -523,10 +530,7 @@
     "categories": {
       "user": "User",
       "basic": "Basic",
-      "vocabulary": "Spelling Practice Settings",
-      "audio": "Shadowing Practice Settings",
       "hotkeys": "Hotkeys",
-      "audioGeneration": "Audio Generation Settings",
       "about": "About"
     },
     "about": {

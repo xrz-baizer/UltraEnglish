@@ -1,7 +1,7 @@
 import { create } from 'zustand'
 import { normalizeWordRepeat } from '@renderer/lib/vocabulary-repeat'
 import { normalizeTheme, type Theme } from '@renderer/lib/theme'
-import { DEFAULT_GENERATION_OPTIONS, isGenerationQuality, isGenerationVoice } from '../../shared/audio-generation'
+import { DEFAULT_GENERATION_OPTIONS, isGenerationQuality, isGenerationVoice, normalizeGenerationDevice } from '../../shared/audio-generation'
 import type { GenerationOptions } from '../../shared/audio-generation'
 
 export interface VocabularySettings {
@@ -76,7 +76,7 @@ export interface AudioSettings {
   soundVolume: number
 }
 
-type AudioGenerationSettings = Pick<GenerationOptions, 'quality' | 'voice'>
+type AudioGenerationSettings = Pick<GenerationOptions, 'quality' | 'device' | 'voice'>
 
 export interface AppSettings {
   user: UserSettings
@@ -139,6 +139,7 @@ export const defaultSettings: AppSettings = {
   },
   audioGeneration: {
     quality: DEFAULT_GENERATION_OPTIONS.quality,
+    device: DEFAULT_GENERATION_OPTIONS.device,
     voice: DEFAULT_GENERATION_OPTIONS.voice
   },
   hotkeys: {
@@ -201,10 +202,12 @@ export const useSettingsStore = create<SettingsStore>((set, get) => ({
         }
 
         const quality: unknown = result.audioGeneration?.quality
+        const device: unknown = result.audioGeneration?.device
         const voice: unknown = result.audioGeneration?.voice
         const currentGeneration = get().settings.audioGeneration
         const audioGeneration = savingGeneration || currentGeneration !== previousGeneration ? currentGeneration : {
           quality: isGenerationQuality(quality) ? quality : defaultSettings.audioGeneration.quality,
+          device: normalizeGenerationDevice(device) ?? defaultSettings.audioGeneration.device,
           voice: isGenerationVoice(voice) ? voice : defaultSettings.audioGeneration.voice
         }
 

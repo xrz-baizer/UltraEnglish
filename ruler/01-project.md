@@ -14,7 +14,7 @@ UltraEnglish 是本地优先的英语学习桌面应用，围绕词汇打字练�
 | --- | --- | --- |
 | 桌面容器 | Electron 34 | 窗口、菜单、系统集成、IPC |
 | 界面 | React 18、TypeScript 5 | 组件与严格类型 |
-| 构建 | electron-vite 2、Vite 6 | main/preload/renderer 分别构建 |
+| 构建 | electron-vite 3、Vite 6 | main/preload/renderer 分别构建 |
 | 样式 | Tailwind CSS 3、PostCSS、自定义 CSS 变量 | 工具类与设计令牌 |
 | 交互基础 | Radix UI、Lucide React、Sonner | 可访问弹窗、图标、反馈 |
 | 导航 | React Router 6，HashRouter | 桌面文件协议下的路由 |

@@ -329,7 +329,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible,
   @keyframes key-tap { 50% { transform: translateY(3px); background: #c6ddd0; box-shadow: none; } }
 }
 
-/* ========== 下载区域与 Windows 敬请期待弹窗 ========== */
+/* ========== 下载区域 ========== */
 .release{text-align:center;padding:72px 22px 56px}.download-app-icon{display:block;width:72px;height:72px;object-fit:contain;margin:0 auto 17px}.release h2{font-size:clamp(27px,4vw,36px);font-weight:600;letter-spacing:-1px}
 .download-platforms {
   margin-top: 22px;
@@ -343,55 +343,6 @@ a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible,
 .download-platforms .button {
   min-width: 184px;
 }
-.modal-backdrop {
-  position: fixed;
-  inset: 0;
-  z-index: 100;
-  background: rgba(29,29,31,.36);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-  display: grid;
-  place-items: center;
-  padding: 20px;
-}
-.modal-card {
-  width: min(100%, 420px);
-  background: rgba(255,255,255,.88);
-  border-radius: var(--r-panel);
-  box-shadow: var(--sh-glass);
-  padding: 28px 26px 24px;
-  text-align: center;
-}
-.modal-icon {
-  width: 48px;
-  height: 48px;
-  border-radius: 14px;
-  background: rgba(0,113,227,.1);
-  color: var(--accent-link);
-  display: grid;
-  place-items: center;
-  margin: 0 auto 16px;
-}
-.modal-card h3 {
-  font-size: 20px;
-  font-weight: 650;
-  letter-spacing: -.4px;
-}
-.modal-card p {
-  font-size: 13.5px;
-  color: var(--text-body);
-  line-height: 1.7;
-  margin-top: 10px;
-}
-.modal-actions {
-  margin-top: 22px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 16px;
-  flex-wrap: wrap;
-}
-
 .footer{width:calc(100% - 44px);max-width:900px;margin:0 auto;border-top:1px solid var(--hairline);padding:21px 0 27px;display:flex;align-items:center;justify-content:space-between;gap:16px;font-size:11px;color:var(--text-2)}.footer-links{display:flex;align-items:center;gap:18px;flex-wrap:wrap}.footer a{display:inline-flex;align-items:center;min-height:44px}.footer a:hover{color:var(--text);text-decoration:underline;text-underline-offset:4px}
 .word-button{font:inherit;letter-spacing:inherit;line-height:1.45;color:inherit;border:0;border-radius:var(--r-chip);background:transparent;padding:1px 1px;min-height:44px;vertical-align:baseline;user-select:none}.word-button:hover{background:var(--hover)}.word-button[aria-pressed=true]{background:rgba(0,113,227,.12);color:var(--accent-link)}.wave i:nth-child(-n+28){background:var(--track)}.wave i.selected{background:var(--accent)}
 .system-requirement{margin:10px auto 22px;font-size:14px;line-height:1.6;color:var(--text-2)}

@@ -323,34 +323,6 @@ window.addEventListener('scroll', scheduleStory, { passive: true });
 window.addEventListener('resize', scheduleStory);
 setActiveStoryStep(0);
 
-// Windows 下载“敬请期待”弹窗控制
-const winBtn = document.getElementById('download-windows-btn');
-const winModal = document.getElementById('windows-modal');
-const winModalClose = document.getElementById('windows-modal-close');
-let lastFocusedBeforeModal = null;
-
-function openWindowsModal() {
-  lastFocusedBeforeModal = document.activeElement;
-  winModal.hidden = false;
-  winModalClose.focus();
-}
-function closeWindowsModal() {
-  winModal.hidden = true;
-  if (lastFocusedBeforeModal && typeof lastFocusedBeforeModal.focus === 'function') {
-    lastFocusedBeforeModal.focus();
-  }
-}
-if (winBtn && winModal && winModalClose) {
-  winBtn.addEventListener('click', openWindowsModal);
-  winModalClose.addEventListener('click', closeWindowsModal);
-  winModal.addEventListener('click', event => {
-    if (event.target === winModal) closeWindowsModal();
-  });
-  document.addEventListener('keydown', event => {
-    if (event.key === 'Escape' && !winModal.hidden) closeWindowsModal();
-  });
-}
-
 if ('IntersectionObserver' in window) {
   const reveal = new IntersectionObserver(entries => {
     for (const entry of entries) {

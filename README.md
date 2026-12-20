@@ -1,10 +1,10 @@
-<img src="home/brand-logo.webp" alt="UltraEnglish" width="220">
+<img src="assets/icons/brand/ultra-english-v1/ultra-english-logo.png" alt="UltraEnglish" width="220">
 
 # UltraEnglish 英语学习桌面客户端
 
 UltraEnglish 是一款英语学习桌面应用，支持本机生成音频和字幕、选段跟读与单词拼写。
 
-**[访问官网](https://ultraenglish.xurongze.cn/)** · [在线体验](https://xrz-baizer.github.io/UltraEnglish/#experience) · [下载 Mac 客户端](https://xrz-baizer.github.io/UltraEnglish/#download) · [问题反馈](https://github.com/xrz-baizer/UltraEnglish/issues)
+**[访问官网](https://ultraenglish.xurongze.cn/)** · [问题反馈](https://github.com/xrz-baizer/UltraEnglish/issues)
 
 ## 核心功能
 
@@ -12,20 +12,6 @@ UltraEnglish 是一款英语学习桌面应用，支持本机生成音频和字�
 - **音频资料库**：导入音频后可在本机生成带时间戳的字幕，也可选中句子片段循环跟读。
 - **词汇资料库**：用内置或自定义单词本练习拼写。导入窗口提供可预览和下载的 JSON 模板。
 
-## 应用截图
-
-<table>
-  <tr>
-    <td width="33%" align="center"><a href="docs/screenshots/home-overview.png"><img src="docs/screenshots/home-overview.png" alt="首页界面"></a><br>首页</td>
-    <td width="33%" align="center"><a href="docs/screenshots/text-to-audio.png"><img src="docs/screenshots/text-to-audio.png" alt="文字转音频界面"></a><br>文字转音频</td>
-    <td width="33%" align="center"><a href="docs/screenshots/timestamped-subtitles.png"><img src="docs/screenshots/timestamped-subtitles.png" alt="时间轴字幕界面"></a><br>时间轴字幕</td>
-  </tr>
-  <tr>
-      <td width="33%" align="center"><a href="docs/screenshots/phrase-shadowing.png"><img src="docs/screenshots/phrase-shadowing.png" alt="选段跟读界面"></a><br>选段跟读</td>
-    <td width="33%" align="center"><a href="docs/screenshots/vocabulary-books.png"><img src="docs/screenshots/vocabulary-books.png" alt="词汇资料库界面"></a><br>词汇资料库</td>
-    <td width="33%" align="center"><a href="docs/screenshots/word-spelling.png"><img src="docs/screenshots/word-spelling.png" alt="拼写练习界面"></a><br>拼写练习</td>
-  </tr>
-</table>
 
 ## 第一次使用
 
